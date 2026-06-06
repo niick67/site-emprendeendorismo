@@ -1,739 +1,376 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Impulso — Empreendedorismo do Futuro</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
-  <style>
-    /* ─── Reset & Base ─────────────────────────────────────── */
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --c-bg:       #0a0a0f;
-      --c-surface:  #111118;
-      --c-border:   rgba(255,255,255,0.08);
-      --c-accent:   #d4ff4e;
-      --c-accent2:  #7c5cff;
-      --c-text:     #f0ede6;
-      --c-muted:    #7a7a8c;
-      --c-card:     #16161f;
-      --font-head:  'Syne', sans-serif;
-      --font-body:  'DM Sans', sans-serif;
-      --radius:     16px;
-      --radius-sm:  8px;
-    }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--c-bg);
-      color: var(--c-text);
-      font-family: var(--font-body);
-      font-size: 16px;
-      line-height: 1.65;
-      overflow-x: hidden;
-    }
-    a { color: inherit; text-decoration: none; }
-    img { max-width: 100%; display: block; }
-
-    /* ─── Noise Overlay ──────────────────────────────────────*/
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* ─── Glow Blobs ─────────────────────────────────────────*/
-    .blob {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(120px);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.18;
-    }
-    .blob-1 { width: 600px; height: 600px; background: var(--c-accent2); top: -200px; left: -150px; }
-    .blob-2 { width: 500px; height: 500px; background: var(--c-accent); bottom: -100px; right: -100px; }
-
-    /* ─── Utility ────────────────────────────────────────────*/
-    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
-    .tag {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-family: var(--font-head); font-size: 11px; font-weight: 600;
-      letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--c-accent); background: rgba(212,255,78,0.1);
-      border: 1px solid rgba(212,255,78,0.25);
-      padding: 6px 14px; border-radius: 100px;
-    }
-    .btn {
-      display: inline-flex; align-items: center; gap: 10px;
-      font-family: var(--font-head); font-size: 14px; font-weight: 700;
-      padding: 14px 28px; border-radius: 100px;
-      cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
-      border: none;
-    }
-    .btn:hover { transform: translateY(-2px); }
-    .btn-primary {
-      background: var(--c-accent); color: #0a0a0f;
-      box-shadow: 0 0 32px rgba(212,255,78,0.25);
-    }
-    .btn-primary:hover { box-shadow: 0 0 48px rgba(212,255,78,0.4); }
-    .btn-ghost {
-      background: transparent; color: var(--c-text);
-      border: 1px solid var(--c-border);
-    }
-    .btn-ghost:hover { border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.04); }
-    section { padding: 100px 0; }
-
-    /* ─── Nav ────────────────────────────────────────────────*/
-    nav {
-      position: fixed; top: 0; left: 0; right: 0;
-      z-index: 100;
-      padding: 20px 0;
-      transition: background 0.3s, border-color 0.3s;
-    }
-    nav.scrolled {
-      background: rgba(10,10,15,0.85);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--c-border);
-    }
-    .nav-inner {
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .logo {
-      font-family: var(--font-head); font-size: 22px; font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .logo span { color: var(--c-accent); }
-    .nav-links {
-      display: flex; align-items: center; gap: 36px; list-style: none;
-    }
-    .nav-links a {
-      font-family: var(--font-body); font-size: 14px; color: var(--c-muted);
-      transition: color 0.2s;
-    }
-    .nav-links a:hover { color: var(--c-text); }
-    .nav-cta { display: flex; align-items: center; gap: 12px; }
-    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; }
-    .hamburger span { display: block; width: 24px; height: 2px; background: var(--c-text); border-radius: 2px; transition: 0.3s; }
-
-    /* ─── Hero ───────────────────────────────────────────────*/
-    #hero {
-      min-height: 100vh; display: flex; align-items: center;
-      padding-top: 100px; padding-bottom: 60px;
-    }
-    .hero-inner {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
-    }
-    .hero-label { margin-bottom: 24px; }
-    .hero-title {
-      font-family: var(--font-head); font-size: clamp(40px, 5.5vw, 76px);
-      font-weight: 800; line-height: 1.03; letter-spacing: -0.03em;
-      margin-bottom: 24px;
-    }
-    .hero-title em { font-style: normal; color: var(--c-accent); }
-    .hero-desc {
-      font-size: 17px; color: var(--c-muted); max-width: 460px;
-      line-height: 1.75; margin-bottom: 40px;
-    }
-    .hero-actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .hero-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
-      background: var(--c-border); border: 1px solid var(--c-border);
-      border-radius: var(--radius); overflow: hidden; margin-top: 48px;
-    }
-    .stat-box {
-      background: var(--c-surface); padding: 24px 20px; text-align: center;
-    }
-    .stat-num {
-      font-family: var(--font-head); font-size: 32px; font-weight: 800;
-      color: var(--c-text); line-height: 1;
-    }
-    .stat-label { font-size: 12px; color: var(--c-muted); margin-top: 6px; }
-
-    /* Hero Visual */
-    .hero-visual {
-      position: relative; display: flex; justify-content: center; align-items: center;
-    }
-    .hero-card-stack { position: relative; width: 340px; height: 420px; }
-    .h-card {
-      position: absolute; border-radius: var(--radius); padding: 28px;
-      border: 1px solid var(--c-border);
-    }
-    .h-card-main {
-      background: var(--c-card); width: 300px; top: 40px; left: 20px;
-      animation: float 6s ease-in-out infinite;
-    }
-    .h-card-back {
-      background: linear-gradient(135deg, #1a1a2e, #16213e);
-      width: 280px; top: 0; left: 40px; z-index: -1;
-      animation: float 6s ease-in-out infinite 0.5s;
-    }
-    @keyframes float {
-      0%, 100% { transform: translateY(0px); }
-      50%       { transform: translateY(-12px); }
-    }
-    .h-card-avatar {
-      width: 48px; height: 48px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--c-accent2), var(--c-accent));
-      margin-bottom: 16px; display: flex; align-items: center; justify-content: center;
-      font-family: var(--font-head); font-weight: 800; font-size: 18px; color: #fff;
-    }
-    .h-card-name { font-family: var(--font-head); font-size: 18px; font-weight: 700; margin-bottom: 4px; }
-    .h-card-role { font-size: 13px; color: var(--c-muted); margin-bottom: 20px; }
-    .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--c-muted); margin-bottom: 6px; }
-    .progress-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden; margin-bottom: 12px; }
-    .progress-fill { height: 100%; border-radius: 100px; background: var(--c-accent); }
-    .h-badge {
-      position: absolute; background: var(--c-card);
-      border: 1px solid var(--c-border); border-radius: 12px;
-      padding: 10px 16px; font-size: 13px; display: flex; align-items: center; gap: 8px;
-      animation: float 5s ease-in-out infinite 1s;
-    }
-    .h-badge-1 { bottom: 20px; right: -10px; }
-    .h-badge-2 { top: 60px; right: -30px; }
-    .h-badge-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c-accent); flex-shrink: 0; }
-
-    /* ─── Divider ────────────────────────────────────────────*/
-    .divider {
-      height: 1px; background: linear-gradient(90deg, transparent, var(--c-border), transparent);
-    }
-
-    /* ─── Features ───────────────────────────────────────────*/
-    .section-header { text-align: center; max-width: 640px; margin: 0 auto 72px; }
-    .section-tag { margin-bottom: 16px; }
-    .section-title {
-      font-family: var(--font-head); font-size: clamp(28px, 3.5vw, 48px);
-      font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 16px;
-    }
-    .section-desc { color: var(--c-muted); font-size: 17px; line-height: 1.7; }
-    .features-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
-      background: var(--c-border); border: 1px solid var(--c-border);
-      border-radius: var(--radius); overflow: hidden;
-    }
-    .feat-card {
-      background: var(--c-card); padding: 36px 32px;
-      transition: background 0.3s;
-    }
-    .feat-card:hover { background: #1a1a26; }
-    .feat-icon {
-      width: 52px; height: 52px; border-radius: var(--radius-sm);
-      background: rgba(212,255,78,0.1); border: 1px solid rgba(212,255,78,0.2);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 24px; margin-bottom: 20px;
-    }
-    .feat-title {
-      font-family: var(--font-head); font-size: 19px; font-weight: 700;
-      margin-bottom: 10px; letter-spacing: -0.01em;
-    }
-    .feat-desc { color: var(--c-muted); font-size: 14px; line-height: 1.7; }
-
-    /* ─── How it works ───────────────────────────────────────*/
-    #como-funciona { background: var(--c-surface); }
-    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
-    .step-card {
-      background: var(--c-card); border: 1px solid var(--c-border);
-      border-radius: var(--radius); padding: 32px 24px;
-      position: relative; overflow: hidden;
-      transition: transform 0.3s, border-color 0.3s;
-    }
-    .step-card:hover { transform: translateY(-4px); border-color: rgba(212,255,78,0.3); }
-    .step-num {
-      font-family: var(--font-head); font-size: 64px; font-weight: 800;
-      color: rgba(255,255,255,0.04); position: absolute; top: -8px; right: 16px;
-      line-height: 1;
-    }
-    .step-icon { font-size: 28px; margin-bottom: 16px; }
-    .step-title {
-      font-family: var(--font-head); font-size: 17px; font-weight: 700;
-      margin-bottom: 8px;
-    }
-    .step-desc { color: var(--c-muted); font-size: 14px; line-height: 1.6; }
-
-    /* ─── Testimonials ───────────────────────────────────────*/
-    .testimonials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-    .testi-card {
-      background: var(--c-card); border: 1px solid var(--c-border);
-      border-radius: var(--radius); padding: 32px;
-      transition: border-color 0.3s;
-    }
-    .testi-card:hover { border-color: rgba(255,255,255,0.15); }
-    .stars { color: var(--c-accent); font-size: 16px; letter-spacing: 2px; margin-bottom: 16px; }
-    .testi-text { font-size: 15px; line-height: 1.75; color: var(--c-text); margin-bottom: 24px; font-style: italic; }
-    .testi-author { display: flex; align-items: center; gap: 12px; }
-    .testi-avatar {
-      width: 40px; height: 40px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-family: var(--font-head); font-weight: 700; font-size: 14px;
-    }
-    .testi-info .name { font-family: var(--font-head); font-size: 14px; font-weight: 700; }
-    .testi-info .role { font-size: 12px; color: var(--c-muted); }
-
-    /* ─── Pricing ────────────────────────────────────────────*/
-    #precos { background: var(--c-surface); }
-    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: start; }
-    .price-card {
-      background: var(--c-card); border: 1px solid var(--c-border);
-      border-radius: var(--radius); padding: 36px 28px;
-      transition: transform 0.3s;
-    }
-    .price-card:hover { transform: translateY(-6px); }
-    .price-card.featured {
-      background: linear-gradient(135deg, #1a1a30, #121222);
-      border-color: rgba(212,255,78,0.4);
-      position: relative;
-    }
-    .price-card.featured::before {
-      content: 'Mais Popular';
-      position: absolute; top: -13px; left: 50%; transform: translateX(-50%);
-      background: var(--c-accent); color: #0a0a0f;
-      font-family: var(--font-head); font-size: 11px; font-weight: 800;
-      letter-spacing: 0.1em; text-transform: uppercase;
-      padding: 5px 16px; border-radius: 100px;
-    }
-    .plan-name { font-family: var(--font-head); font-size: 14px; font-weight: 700; color: var(--c-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 20px; }
-    .plan-price { margin-bottom: 8px; }
-    .plan-price .amount { font-family: var(--font-head); font-size: 52px; font-weight: 800; line-height: 1; }
-    .plan-price .period { font-size: 14px; color: var(--c-muted); }
-    .plan-desc { font-size: 14px; color: var(--c-muted); margin-bottom: 32px; }
-    .plan-features { list-style: none; margin-bottom: 32px; display: flex; flex-direction: column; gap: 12px; }
-    .plan-features li { font-size: 14px; display: flex; align-items: center; gap: 10px; }
-    .plan-features li::before { content: '✓'; color: var(--c-accent); font-weight: 700; flex-shrink: 0; }
-
-    /* ─── CTA ────────────────────────────────────────────────*/
-    #cta {
-      background: linear-gradient(135deg, rgba(124,92,255,0.15), rgba(212,255,78,0.08));
-      border-top: 1px solid var(--c-border); border-bottom: 1px solid var(--c-border);
-    }
-    .cta-inner { text-align: center; max-width: 680px; margin: 0 auto; }
-    .cta-title {
-      font-family: var(--font-head); font-size: clamp(32px, 4vw, 56px);
-      font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 20px;
-    }
-    .cta-desc { color: var(--c-muted); font-size: 17px; margin-bottom: 40px; }
-    .cta-actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
-    .cta-note { font-size: 12px; color: var(--c-muted); margin-top: 16px; }
-
-    /* ─── Footer ─────────────────────────────────────────────*/
-    footer { padding: 60px 0 40px; border-top: 1px solid var(--c-border); }
-    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
-    .footer-brand .logo { margin-bottom: 12px; }
-    .footer-brand p { font-size: 14px; color: var(--c-muted); line-height: 1.7; max-width: 240px; }
-    .footer-col-title { font-family: var(--font-head); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-muted); margin-bottom: 16px; }
-    .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-    .footer-links a { font-size: 14px; color: var(--c-muted); transition: color 0.2s; }
-    .footer-links a:hover { color: var(--c-text); }
-    .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid var(--c-border); }
-    .footer-copy { font-size: 13px; color: var(--c-muted); }
-    .footer-socials { display: flex; gap: 16px; }
-    .social-link {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: var(--c-card); border: 1px solid var(--c-border);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px; transition: border-color 0.2s, background 0.2s;
-    }
-    .social-link:hover { border-color: var(--c-accent); background: rgba(212,255,78,0.08); }
-
-    /* ─── Animations ─────────────────────────────────────────*/
-    .fade-up {
-      opacity: 0; transform: translateY(30px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
-    }
-    .fade-up.visible { opacity: 1; transform: translateY(0); }
-
-    /* ─── Mobile ─────────────────────────────────────────────*/
-    @media (max-width: 900px) {
-      .hero-inner { grid-template-columns: 1fr; }
-      .hero-visual { display: none; }
-      .features-grid { grid-template-columns: 1fr; }
-      .steps-grid { grid-template-columns: repeat(2, 1fr); }
-      .testimonials-grid { grid-template-columns: 1fr; }
-      .pricing-grid { grid-template-columns: 1fr; }
-      .footer-grid { grid-template-columns: 1fr 1fr; }
-      .nav-links, .nav-cta .btn-ghost { display: none; }
-      .hamburger { display: flex; }
-    }
-    @media (max-width: 560px) {
-      .steps-grid { grid-template-columns: 1fr; }
-      .footer-grid { grid-template-columns: 1fr; }
-      .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Impulso | Empreendedorismo Digital</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="[fonts.googleapis.com](https://fonts.googleapis.com)">
+    <link href="[fonts.googleapis.com](https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap)" rel="stylesheet">
 </head>
 <body>
-
-  <!-- Blobs -->
-  <div class="blob blob-1"></div>
-  <div class="blob blob-2"></div>
-
-  <!-- ─── NAV ─────────────────────────────────────────────── -->
-  <nav id="navbar">
-    <div class="container">
-      <div class="nav-inner">
-        <a href="#" class="logo">impulso<span>.</span></a>
-        <ul class="nav-links">
-          <li><a href="#recursos">Recursos</a></li>
-          <li><a href="#como-funciona">Como Funciona</a></li>
-          <li><a href="#depoimentos">Depoimentos</a></li>
-          <li><a href="#precos">Preços</a></li>
-        </ul>
-        <div class="nav-cta">
-          <a href="#" class="btn btn-ghost" style="padding:10px 20px; font-size:13px;">Entrar</a>
-          <a href="#" class="btn btn-primary" style="padding:10px 20px; font-size:13px;">Começar grátis</a>
+    <!-- Navegação -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">
+                <span class="logo-icon">◆</span>
+                Impulso
+            </a>
+            <ul class="nav-links">
+                <li><a href="#sobre">Sobre</a></li>
+                <li><a href="#servicos">Serviços</a></li>
+                <li><a href="#depoimentos">Depoimentos</a></li>
+                <li><a href="#contato">Contato</a></li>
+            </ul>
+            <a href="#contato" class="btn btn-primary">Começar Agora</a>
+            <button class="mobile-menu-btn" aria-label="Menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
         </div>
-        <button class="hamburger" aria-label="Menu">
-          <span></span><span></span><span></span>
-        </button>
-      </div>
-    </div>
-  </nav>
+    </nav>
 
-  <!-- ─── HERO ─────────────────────────────────────────────── -->
-  <section id="hero">
-    <div class="container">
-      <div class="hero-inner">
-        <div class="hero-content">
-          <div class="hero-label fade-up">
-            <span class="tag">✦ Plataforma #1 do Brasil</span>
-          </div>
-          <h1 class="hero-title fade-up">
-            Transforme sua <em>ideia</em> em um negócio real
-          </h1>
-          <p class="hero-desc fade-up">
-            Ferramentas, mentoria e comunidade para empreendedores que querem crescer rápido e construir algo que dure.
-          </p>
-          <div class="hero-actions fade-up">
-            <a href="#" class="btn btn-primary">Começar gratuitamente →</a>
-            <a href="#como-funciona" class="btn btn-ghost">Ver como funciona</a>
-          </div>
-          <div class="hero-stats fade-up">
-            <div class="stat-box">
-              <div class="stat-num">12k+</div>
-              <div class="stat-label">Empreendedores ativos</div>
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-bg"></div>
+        <div class="container hero-content">
+            <div class="hero-badge">🚀 Transforme sua ideia em negócio</div>
+            <h1>Construa o futuro do <span class="gradient-text">seu negócio</span></h1>
+            <p class="hero-subtitle">
+                Estratégias, mentoria e ferramentas para empreendedores que querem 
+                escalar seus resultados e criar impacto real no mercado.
+            </p>
+            <div class="hero-buttons">
+                <a href="#servicos" class="btn btn-primary btn-large">
+                    Explorar Serviços
+                    <span class="btn-arrow">→</span>
+                </a>
+                <a href="#sobre" class="btn btn-secondary btn-large">Saiba Mais</a>
             </div>
-            <div class="stat-box">
-              <div class="stat-num">R$48M</div>
-              <div class="stat-label">Faturamento gerado</div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <span class="stat-number">500+</span>
+                    <span class="stat-label">Empreendedores</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">R$50M+</span>
+                    <span class="stat-label">Faturamento Gerado</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number">98%</span>
+                    <span class="stat-label">Satisfação</span>
+                </div>
             </div>
-            <div class="stat-box">
-              <div class="stat-num">94%</div>
-              <div class="stat-label">Taxa de satisfação</div>
+        </div>
+    </header>
+
+    <!-- Sobre -->
+    <section id="sobre" class="section sobre">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Sobre Nós</span>
+                <h2>Acreditamos no poder da <span class="gradient-text">transformação</span></h2>
             </div>
-          </div>
-        </div>
-
-        <!-- Hero visual card -->
-        <div class="hero-visual fade-up">
-          <div class="hero-card-stack">
-            <div class="h-card h-card-back"></div>
-            <div class="h-card h-card-main">
-              <div class="h-card-avatar">M</div>
-              <div class="h-card-name">Marina Souza</div>
-              <div class="h-card-role">Fundadora · E-commerce de Moda</div>
-              <div class="progress-label"><span>Meta mensal</span><span>72%</span></div>
-              <div class="progress-bar"><div class="progress-fill" style="width:72%"></div></div>
-              <div class="progress-label"><span>Novos clientes</span><span>89%</span></div>
-              <div class="progress-bar"><div class="progress-fill" style="width:89%;background:var(--c-accent2)"></div></div>
-              <div class="progress-label"><span>Retenção</span><span>61%</span></div>
-              <div class="progress-bar"><div class="progress-fill" style="width:61%;background:#ff6b9d"></div></div>
+            <div class="sobre-grid">
+                <div class="sobre-content">
+                    <p class="sobre-text">
+                        Somos uma comunidade de empreendedores, mentores e especialistas 
+                        unidos por um propósito: ajudar você a construir um negócio 
+                        sustentável e escalável.
+                    </p>
+                    <p class="sobre-text">
+                        Com metodologias validadas e acompanhamento personalizado, 
+                        transformamos desafios em oportunidades de crescimento.
+                    </p>
+                    <div class="sobre-features">
+                        <div class="feature">
+                            <div class="feature-icon">💡</div>
+                            <div>
+                                <h4>Inovação Constante</h4>
+                                <p>Metodologias atualizadas com as tendências do mercado</p>
+                            </div>
+                        </div>
+                        <div class="feature">
+                            <div class="feature-icon">🎯</div>
+                            <div>
+                                <h4>Foco em Resultados</h4>
+                                <p>Estratégias práticas com métricas claras de sucesso</p>
+                            </div>
+                        </div>
+                        <div class="feature">
+                            <div class="feature-icon">🤝</div>
+                            <div>
+                                <h4>Comunidade Ativa</h4>
+                                <p>Networking com empreendedores de todo o Brasil</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="sobre-image">
+                    <div class="image-card">
+                        <div class="image-placeholder">
+                            <span>Sua Jornada<br>Começa Aqui</span>
+                        </div>
+                        <div class="floating-card card-1">
+                            <span class="card-emoji">📈</span>
+                            <span>Crescimento</span>
+                        </div>
+                        <div class="floating-card card-2">
+                            <span class="card-emoji">⭐</span>
+                            <span>Excelência</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="h-badge h-badge-1">
-              <div class="h-badge-dot"></div>
-              <span>+R$18.400 este mês</span>
+        </div>
+    </section>
+
+    <!-- Serviços -->
+    <section id="servicos" class="section servicos">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Nossos Serviços</span>
+                <h2>Tudo que você precisa para <span class="gradient-text">crescer</span></h2>
+                <p class="section-description">
+                    Soluções completas para cada fase da sua jornada empreendedora
+                </p>
             </div>
-            <div class="h-badge h-badge-2">
-              <div class="h-badge-dot" style="background:var(--c-accent2)"></div>
-              <span>3 metas concluídas</span>
+            <div class="servicos-grid">
+                <div class="servico-card">
+                    <div class="servico-icon">🎓</div>
+                    <h3>Mentoria Individual</h3>
+                    <p>Acompanhamento personalizado com especialistas para acelerar seus resultados</p>
+                    <ul class="servico-features">
+                        <li>Sessões semanais 1:1</li>
+                        <li>Plano de ação personalizado</li>
+                        <li>Suporte via WhatsApp</li>
+                    </ul>
+                    <a href="#contato" class="servico-link">Saiba mais →</a>
+                </div>
+                <div class="servico-card featured">
+                    <div class="featured-badge">Mais Popular</div>
+                    <div class="servico-icon">🚀</div>
+                    <h3>Programa Aceleração</h3>
+                    <p>12 semanas intensivas para validar e escalar seu modelo de negócio</p>
+                    <ul class="servico-features">
+                        <li>Metodologia validada</li>
+                        <li>Acesso a investidores</li>
+                        <li>Comunidade exclusiva</li>
+                    </ul>
+                    <a href="#contato" class="servico-link">Saiba mais →</a>
+                </div>
+                <div class="servico-card">
+                    <div class="servico-icon">📊</div>
+                    <h3>Consultoria Estratégica</h3>
+                    <p>Diagnóstico completo e roadmap para otimizar processos e aumentar lucros</p>
+                    <ul class="servico-features">
+                        <li>Análise 360° do negócio</li>
+                        <li>Relatórios detalhados</li>
+                        <li>Implementação guiada</li>
+                    </ul>
+                    <a href="#contato" class="servico-link">Saiba mais →</a>
+                </div>
+                <div class="servico-card">
+                    <div class="servico-icon">🎤</div>
+                    <h3>Workshops & Eventos</h3>
+                    <p>Capacitações práticas sobre vendas, marketing, finanças e liderança</p>
+                    <ul class="servico-features">
+                        <li>Eventos mensais</li>
+                        <li>Certificado incluso</li>
+                        <li>Gravações disponíveis</li>
+                    </ul>
+                    <a href="#contato" class="servico-link">Saiba mais →</a>
+                </div>
             </div>
-          </div>
         </div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <div class="divider"></div>
-
-  <!-- ─── RECURSOS ──────────────────────────────────────────── -->
-  <section id="recursos">
-    <div class="container">
-      <div class="section-header fade-up">
-        <div class="section-tag"><span class="tag">Recursos</span></div>
-        <h2 class="section-title">Tudo que você precisa para decolar</h2>
-        <p class="section-desc">Da ideia ao primeiro milhão — cada ferramenta foi pensada para resolver os desafios reais de quem empreende no Brasil.</p>
-      </div>
-      <div class="features-grid fade-up">
-        <div class="feat-card">
-          <div class="feat-icon">🧭</div>
-          <h3 class="feat-title">Plano de Negócios Guiado</h3>
-          <p class="feat-desc">Templates validados com especialistas para estruturar seu modelo de negócio em menos de 2 horas, mesmo do zero.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon">📊</div>
-          <h3 class="feat-title">Dashboard Financeiro</h3>
-          <p class="feat-desc">Acompanhe receita, despesas e projeções em tempo real. Tome decisões com dados, não com intuição.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon">🤝</div>
-          <h3 class="feat-title">Rede de Mentores</h3>
-          <p class="feat-desc">Sessões 1:1 com mais de 200 mentores experientes em varejo, tech, serviços e muito mais.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon">📈</div>
-          <h3 class="feat-title">Funil de Vendas</h3>
-          <p class="feat-desc">CRM simplificado para acompanhar leads, nutrir relacionamentos e fechar mais negócios consistentemente.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon">🎓</div>
-          <h3 class="feat-title">Cursos & Trilhas</h3>
-          <p class="feat-desc">Mais de 400 aulas práticas com especialistas reais. Marketing, finanças, operações e gestão de equipes.</p>
-        </div>
-        <div class="feat-card">
-          <div class="feat-icon">💬</div>
-          <h3 class="feat-title">Comunidade Ativa</h3>
-          <p class="feat-desc">Conecte-se com outros empreendedores, troque experiências e encontre parceiros de negócio.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-  <!-- ─── COMO FUNCIONA ─────────────────────────────────────── -->
-  <section id="como-funciona">
-    <div class="container">
-      <div class="section-header fade-up">
-        <div class="section-tag"><span class="tag">Processo</span></div>
-        <h2 class="section-title">Do cadastro ao primeiro resultado</h2>
-        <p class="section-desc">Simples, rápido e eficaz. Veja como sair do ponto A ao ponto B sem complicação.</p>
-      </div>
-      <div class="steps-grid fade-up">
-        <div class="step-card">
-          <div class="step-num">01</div>
-          <div class="step-icon">✍️</div>
-          <h3 class="step-title">Crie seu perfil</h3>
-          <p class="step-desc">Conta gratuita em 2 minutos. Conte sobre seu negócio e objetivos para personalizarmos sua experiência.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">02</div>
-          <div class="step-icon">🗺️</div>
-          <h3 class="step-title">Trace sua rota</h3>
-          <p class="step-desc">Nossa IA analisa seu perfil e monta um plano de ação personalizado com metas realistas e mensuráveis.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">03</div>
-          <div class="step-icon">🚀</div>
-          <h3 class="step-title">Execute com suporte</h3>
-          <p class="step-desc">Acesse ferramentas, conteúdos e mentores enquanto avança. Cada etapa é acompanhada de perto.</p>
-        </div>
-        <div class="step-card">
-          <div class="step-num">04</div>
-          <div class="step-icon">🏆</div>
-          <h3 class="step-title">Celebre resultados</h3>
-          <p class="step-desc">Acompanhe seu crescimento em tempo real e escale o que funciona com base em dados concretos.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="divider"></div>
-
-  <!-- ─── DEPOIMENTOS ───────────────────────────────────────── -->
-  <section id="depoimentos">
-    <div class="container">
-      <div class="section-header fade-up">
-        <div class="section-tag"><span class="tag">Depoimentos</span></div>
-        <h2 class="section-title">Quem já deu o salto</h2>
-        <p class="section-desc">Histórias reais de empreendedores que transformaram seus negócios com a Impulso.</p>
-      </div>
-      <div class="testimonials-grid fade-up">
-        <div class="testi-card">
-          <div class="stars">★★★★★</div>
-          <p class="testi-text">"Em 4 meses usando a plataforma, consegui estruturar meu processo de vendas e triplicar meu faturamento. A mentoria foi decisiva."</p>
-          <div class="testi-author">
-            <div class="testi-avatar" style="background:rgba(124,92,255,0.2);color:var(--c-accent2)">RC</div>
-            <div class="testi-info">
-              <div class="name">Rafael Costa</div>
-              <div class="role">Agência de Marketing · São Paulo</div>
+    <!-- Depoimentos -->
+    <section id="depoimentos" class="section depoimentos">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Depoimentos</span>
+                <h2>O que dizem nossos <span class="gradient-text">empreendedores</span></h2>
             </div>
-          </div>
-        </div>
-        <div class="testi-card">
-          <div class="stars">★★★★★</div>
-          <p class="testi-text">"O dashboard financeiro mudou completamente como eu tomo decisões. Finalmente entendo para onde vai cada real do meu negócio."</p>
-          <div class="testi-author">
-            <div class="testi-avatar" style="background:rgba(212,255,78,0.15);color:#8aad1e">JP</div>
-            <div class="testi-info">
-              <div class="name">Juliana Pereira</div>
-              <div class="role">Loja de Cosméticos · Belo Horizonte</div>
+            <div class="depoimentos-grid">
+                <div class="depoimento-card">
+                    <div class="depoimento-stars">★★★★★</div>
+                    <p class="depoimento-text">
+                        "A mentoria mudou completamente minha visão de negócio. Em 6 meses, 
+                        tripliquei meu faturamento e finalmente tenho clareza sobre meu futuro."
+                    </p>
+                    <div class="depoimento-author">
+                        <div class="author-avatar">MR</div>
+                        <div class="author-info">
+                            <strong>Mariana Ribeiro</strong>
+                            <span>CEO, TechFlow</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="depoimento-card">
+                    <div class="depoimento-stars">★★★★★</div>
+                    <p class="depoimento-text">
+                        "O programa de aceleração me conectou com investidores que acreditaram 
+                        no meu projeto. Hoje tenho uma equipe de 15 pessoas."
+                    </p>
+                    <div class="depoimento-author">
+                        <div class="author-avatar">CA</div>
+                        <div class="author-info">
+                            <strong>Carlos Almeida</strong>
+                            <span>Fundador, EduStart</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="depoimento-card">
+                    <div class="depoimento-stars">★★★★★</div>
+                    <p class="depoimento-text">
+                        "A comunidade é incrível. O networking que fiz aqui gerou parcerias 
+                        que representam 40% do meu faturamento atual."
+                    </p>
+                    <div class="depoimento-author">
+                        <div class="author-avatar">JL</div>
+                        <div class="author-info">
+                            <strong>Julia Lima</strong>
+                            <span>Diretora, GreenBox</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-          </div>
         </div>
-        <div class="testi-card">
-          <div class="stars">★★★★★</div>
-          <p class="testi-text">"Estava patinando há 2 anos. Depois de 60 dias na Impulso, fechei meu primeiro contrato de R$80 mil. Não consigo imaginar sem a plataforma."</p>
-          <div class="testi-author">
-            <div class="testi-avatar" style="background:rgba(255,107,157,0.2);color:#ff6b9d">TM</div>
-            <div class="testi-info">
-              <div class="name">Thiago Melo</div>
-              <div class="role">Consultoria B2B · Curitiba</div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section cta">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Pronto para dar o próximo passo?</h2>
+                <p>Agende uma conversa gratuita e descubra como podemos ajudar seu negócio a crescer</p>
+                <a href="#contato" class="btn btn-white btn-large">
+                    Agendar Conversa Gratuita
+                    <span class="btn-arrow">→</span>
+                </a>
             </div>
-          </div>
         </div>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <div class="divider"></div>
+    <!-- Contato -->
+    <section id="contato" class="section contato">
+        <div class="container">
+            <div class="contato-grid">
+                <div class="contato-info">
+                    <span class="section-tag">Contato</span>
+                    <h2>Vamos conversar sobre seu <span class="gradient-text">projeto</span></h2>
+                    <p>Preencha o formulário e nossa equipe entrará em contato em até 24 horas úteis.</p>
+                    <div class="contato-details">
+                        <div class="contato-item">
+                            <span class="contato-icon">📧</span>
+                            <div>
+                                <strong>Email</strong>
+                                <span>contato@impulso.com.br</span>
+                            </div>
+                        </div>
+                        <div class="contato-item">
+                            <span class="contato-icon">📱</span>
+                            <div>
+                                <strong>WhatsApp</strong>
+                                <span>(11) 99999-9999</span>
+                            </div>
+                        </div>
+                        <div class="contato-item">
+                            <span class="contato-icon">📍</span>
+                            <div>
+                                <strong>Localização</strong>
+                                <span>São Paulo, SP</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <form class="contato-form" id="contactForm">
+                    <div class="form-group">
+                        <label for="nome">Nome completo</label>
+                        <input type="text" id="nome" name="nome" required placeholder="Seu nome">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required placeholder="seu@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="telefone">Telefone</label>
+                        <input type="tel" id="telefone" name="telefone" placeholder="(00) 00000-0000">
+                    </div>
+                    <div class="form-group">
+                        <label for="interesse">Interesse</label>
+                        <select id="interesse" name="interesse">
+                            <option value="">Selecione uma opção</option>
+                            <option value="mentoria">Mentoria Individual</option>
+                            <option value="aceleracao">Programa Aceleração</option>
+                            <option value="consultoria">Consultoria Estratégica</option>
+                            <option value="workshops">Workshops & Eventos</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="mensagem">Mensagem</label>
+                        <textarea id="mensagem" name="mensagem" rows="4" placeholder="Conte um pouco sobre seu negócio..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-large btn-full">
+                        Enviar Mensagem
+                        <span class="btn-arrow">→</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
 
-  <!-- ─── PREÇOS ────────────────────────────────────────────── -->
-  <section id="precos">
-    <div class="container">
-      <div class="section-header fade-up">
-        <div class="section-tag"><span class="tag">Planos</span></div>
-        <h2 class="section-title">Invista no seu negócio</h2>
-        <p class="section-desc">Planos para cada fase da jornada empreendedora. Sem surpresas, sem letras miúdas.</p>
-      </div>
-      <div class="pricing-grid fade-up">
-        <!-- Plano Starter -->
-        <div class="price-card">
-          <div class="plan-name">Starter</div>
-          <div class="plan-price">
-            <span class="amount">Grátis</span>
-          </div>
-          <p class="plan-desc">Para quem está começando e quer explorar a plataforma.</p>
-          <ul class="plan-features">
-            <li>Plano de negócios básico</li>
-            <li>Dashboard financeiro (limitado)</li>
-            <li>Acesso à comunidade</li>
-            <li>10 aulas por mês</li>
-          </ul>
-          <a href="#" class="btn btn-ghost" style="width:100%; justify-content:center;">Começar grátis</a>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#" class="logo">
+                        <span class="logo-icon">◆</span>
+                        Impulso
+                    </a>
+                    <p>Transformando empreendedores em líderes de mercado desde 2020.</p>
+                    <div class="social-links">
+                        <a href="#" aria-label="Instagram">📸</a>
+                        <a href="#" aria-label="LinkedIn">💼</a>
+                        <a href="#" aria-label="YouTube">▶️</a>
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <h4>Links Rápidos</h4>
+                    <ul>
+                        <li><a href="#sobre">Sobre Nós</a></li>
+                        <li><a href="#servicos">Serviços</a></li>
+                        <li><a href="#depoimentos">Depoimentos</a></li>
+                        <li><a href="#contato">Contato</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Serviços</h4>
+                    <ul>
+                        <li><a href="#">Mentoria</a></li>
+                        <li><a href="#">Aceleração</a></li>
+                        <li><a href="#">Consultoria</a></li>
+                        <li><a href="#">Workshops</a></li>
+                    </ul>
+                </div>
+                <div class="footer-links">
+                    <h4>Legal</h4>
+                    <ul>
+                        <li><a href="#">Termos de Uso</a></li>
+                        <li><a href="#">Privacidade</a></li>
+                        <li><a href="#">Cookies</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Impulso. Todos os direitos reservados.</p>
+            </div>
         </div>
-        <!-- Plano Pro (featured) -->
-        <div class="price-card featured">
-          <div class="plan-name">Pro</div>
-          <div class="plan-price">
-            <span class="amount">R$197</span>
-            <span class="period">/mês</span>
-          </div>
-          <p class="plan-desc">Para empreendedores prontos para acelerar o crescimento.</p>
-          <ul class="plan-features">
-            <li>Tudo do Starter</li>
-            <li>Dashboard financeiro completo</li>
-            <li>Cursos ilimitados</li>
-            <li>2 sessões de mentoria/mês</li>
-            <li>CRM de vendas</li>
-            <li>Suporte prioritário</li>
-          </ul>
-          <a href="#" class="btn btn-primary" style="width:100%; justify-content:center;">Assinar Pro</a>
-        </div>
-        <!-- Plano Scale -->
-        <div class="price-card">
-          <div class="plan-name">Scale</div>
-          <div class="plan-price">
-            <span class="amount">R$497</span>
-            <span class="period">/mês</span>
-          </div>
-          <p class="plan-desc">Para negócios em expansão que precisam de suporte intensivo.</p>
-          <ul class="plan-features">
-            <li>Tudo do Pro</li>
-            <li>Mentoria semanal ilimitada</li>
-            <li>Acesso a investidores</li>
-            <li>Workshop mensal exclusivo</li>
-            <li>Gestor de conta dedicado</li>
-          </ul>
-          <a href="#" class="btn btn-ghost" style="width:100%; justify-content:center;">Assinar Scale</a>
-        </div>
-      </div>
-    </div>
-  </section>
+    </footer>
 
-  <!-- ─── CTA ───────────────────────────────────────────────── -->
-  <section id="cta">
-    <div class="container">
-      <div class="cta-inner fade-up">
-        <h2 class="cta-title">Seu próximo grande passo começa agora</h2>
-        <p class="cta-desc">Mais de 12.000 empreendedores já escolheram a Impulso para construir negócios que funcionam de verdade.</p>
-        <div class="cta-actions">
-          <a href="#" class="btn btn-primary" style="font-size:16px; padding:16px 36px;">Criar conta gratuita →</a>
-          <a href="#" class="btn btn-ghost" style="font-size:16px; padding:16px 36px;">Ver demonstração</a>
-        </div>
-        <p class="cta-note">Sem cartão de crédito · Cancele quando quiser</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─── FOOTER ────────────────────────────────────────────── -->
-  <footer>
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <a href="#" class="logo">impulso<span>.</span></a>
-          <p>A plataforma de empreendedorismo para quem quer construir um negócio real no Brasil.</p>
-        </div>
-        <div>
-          <div class="footer-col-title">Produto</div>
-          <ul class="footer-links">
-            <li><a href="#recursos">Recursos</a></li>
-            <li><a href="#como-funciona">Como funciona</a></li>
-            <li><a href="#precos">Preços</a></li>
-            <li><a href="#">Blog</a></li>
-          </ul>
-        </div>
-        <div>
-          <div class="footer-col-title">Empresa</div>
-          <ul class="footer-links">
-            <li><a href="#">Sobre nós</a></li>
-            <li><a href="#">Carreiras</a></li>
-            <li><a href="#">Imprensa</a></li>
-            <li><a href="#">Contato</a></li>
-          </ul>
-        </div>
-        <div>
-          <div class="footer-col-title">Legal</div>
-          <ul class="footer-links">
-            <li><a href="#">Termos de Uso</a></li>
-            <li><a href="#">Privacidade</a></li>
-            <li><a href="#">Cookies</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <p class="footer-copy">© 2025 Impulso. Todos os direitos reservados.</p>
-        <div class="footer-socials">
-          <a href="#" class="social-link" aria-label="Instagram">📸</a>
-          <a href="#" class="social-link" aria-label="LinkedIn">💼</a>
-          <a href="#" class="social-link" aria-label="YouTube">▶️</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    // Nav scroll
-    const navbar = document.getElementById('navbar');
-    window.addEventListener('scroll', () => {
-      navbar.classList.toggle('scrolled', window.scrollY > 40);
-    });
-
-    // Fade-up on scroll
-    const obs = new IntersectionObserver((entries) => {
-      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
-
-    // Stagger children in grids
-    document.querySelectorAll('.features-grid, .steps-grid, .testimonials-grid, .pricing-grid').forEach(grid => {
-      grid.querySelectorAll('.feat-card, .step-card, .testi-card, .price-card').forEach((card, i) => {
-        card.style.transitionDelay = `${i * 0.08}s`;
-        card.classList.add('fade-up');
-        obs.observe(card);
-      });
-    });
-  </script>
+    <script src="script.js"></script>
 </body>
 </html>
